@@ -1,13 +1,29 @@
 # simplify-changes
 
-A [Claude Code](https://claude.com/claude-code) skill for the strict cleanup
-pass: simplify the code a change just wrote, and prove that nothing it does
-has changed.
+A cleanup pass that changes no behavior, and proves it. A skill for [Claude Code](https://claude.com/claude-code).
 
-Most cleanups are tidy-ups, and the built-in `/simplify` is the lighter default
-for those. This skill is for the cleanups whose diff has to be safe to accept
-without re-reading the whole feature: changes that touch error paths, fallbacks,
-null checks or retry logic, or code that someone else depends on.
+## Why
+
+A cleanup should be safe to accept without reading the whole feature again. That only works if nothing else hides in it: no repaired bug, and no error handling that "looked dead". For an ordinary tidy-up, the built-in `/simplify` is the lighter choice. This skill is for error paths, fallbacks, null checks and retries, and for code that someone else depends on.
+
+## An example
+
+The code:
+
+```python
+def page_items(items: list, page: int, size: int) -> list:
+    start = page * size
+    end = start + size - 1
+    return items[start:end]
+```
+
+From the report:
+
+> **Flagged, not fixed**
+>
+> Probable off-by-one: `end = start + size - 1` is used as the stop index of a slice, and Python slices exclude the stop. So every page returns `size - 1` items instead of `size`. […] The fix would be `end = start + size`. That changes behavior, so it does not belong in a no-behavior-change pass.
+
+The bug is named and left alone, so fixing it stays a change of its own. This is one of the cases in [evals/](evals), and the quote is the skill's real answer, shortened.
 
 ## The rules it holds
 
